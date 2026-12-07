@@ -1,0 +1,4 @@
+DEFAULT_CWD=D:\lab_codes\AgenteCLI
+API_KEY=
+MODEL=gemini-2.5-pro
+SESSION_ALLOW=true
