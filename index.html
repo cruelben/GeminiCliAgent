@@ -2474,6 +2474,60 @@
       });
     }
 
+    // Gemini's inline_data accepts only image/*, text/*, video/*, audio/*
+    // and a handful of document types (application/pdf). The browser often
+    // can't guess a MIME type for code/config files (file.type === ""), and
+    // previously that fell back to "application/octet-stream", which Gemini
+    // flatly rejects. This table maps common extensions to a type Gemini
+    // will actually accept.
+    const EXT_MIME_MAP = {
+      txt: "text/plain", md: "text/markdown", markdown: "text/markdown",
+      csv: "text/csv", tsv: "text/tab-separated-values",
+      html: "text/html", htm: "text/html", css: "text/css",
+      xml: "text/xml", rtf: "text/rtf",
+      json: "application/json", js: "text/javascript", mjs: "text/javascript",
+      cjs: "text/javascript", ts: "text/plain", tsx: "text/plain", jsx: "text/plain",
+      py: "text/x-python", ps1: "text/plain", psm1: "text/plain",
+      bat: "text/plain", cmd: "text/plain", sh: "text/x-sh",
+      yml: "text/plain", yaml: "text/plain", ini: "text/plain", cfg: "text/plain",
+      conf: "text/plain", log: "text/plain", env: "text/plain",
+      sql: "text/plain", c: "text/plain", h: "text/plain", cpp: "text/plain",
+      hpp: "text/plain", java: "text/plain", go: "text/plain", rb: "text/plain",
+      php: "text/plain", pl: "text/plain", rs: "text/plain", toml: "text/plain",
+      gitignore: "text/plain", pdf: "application/pdf",
+      png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif",
+      webp: "image/webp", heic: "image/heic", heif: "image/heif",
+      mp3: "audio/mp3", wav: "audio/wav", ogg: "audio/ogg",
+      mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime"
+    };
+
+    // Extensions Gemini's inline_data never accepts, whatever MIME type we
+    // send. Better to tell the user up front than to stage it and let the
+    // API call fail later.
+    const UNSUPPORTED_EXTENSIONS = new Set([
+      "ico", "exe", "dll", "zip", "rar", "7z", "tar", "gz",
+      "docx", "doc", "xlsx", "xls", "pptx", "ppt"
+    ]);
+
+    function getExtension(name) {
+      const m = /\.([a-z0-9]+)$/i.exec(name || "");
+      return m ? m[1].toLowerCase() : "";
+    }
+
+    function resolveMimeType(file) {
+      const ext = getExtension(file.name);
+      const browserType = file.type || "";
+      if (browserType && browserType !== "application/octet-stream") {
+        return browserType;
+      }
+      if (EXT_MIME_MAP[ext]) return EXT_MIME_MAP[ext];
+      // Unknown extension and no browser-provided type: most files staged
+      // here are text/code, and text/plain is far more likely to be
+      // accepted by Gemini than application/octet-stream, which is always
+      // rejected outright.
+      return "text/plain";
+    }
+
     function readFileAsAttachment(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
@@ -2482,7 +2536,7 @@
           const base64 = dataUrl.includes(",") ? dataUrl.split(",")[1] : "";
           resolve({
             name: file.name || "screenshot.png",
-            mimeType: file.type || "application/octet-stream",
+            mimeType: resolveMimeType(file),
             dataUrl,
             base64
           });
@@ -2493,6 +2547,11 @@
 
     async function handleFiles(fileList) {
       for (const file of fileList) {
+        const ext = getExtension(file.name);
+        if (UNSUPPORTED_EXTENSIONS.has(ext)) {
+          showToast(`"${file.name}": tipo file non supportato dalla Gemini API (.${ext})`);
+          continue;
+        }
         const att = await readFileAsAttachment(file);
         stagedAttachments.push(att);
       }
