@@ -3,30 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/x-icon" href="icon.ico" />
   <title>Gemini CLI Agent</title>
   <style>
     :root {
-      --bg-main: #f8fafd;
-      --bg-side: #eff3f9;
-      --bg-elevated: #ffffff;
-      --bg-user: #e9eef6;
-      --bg-code-block: #f1f4f9;
-      --bg-code-inline: rgba(31, 31, 31, 0.07);
-      --border: #d3dbe5;
-      --border-soft: #dde3ea;
+      --bg-main: #f5f9fc;
+      --bg-side: #fbf3f6;
+      --bg-elevated: #fcfdff;
+      --bg-user: #f6e7ee;
+      --bg-code-block: #eef4fa;
+      --bg-code-inline: rgba(11, 87, 208, 0.08);
+      --border: #d8e2ec;
+      --border-soft: #e5d8df;
       --text: #1f1f1f;
       --heading: #0b1f3a;
-      --muted: #5f6368;
+      --muted: #5c6270;
       --accent: #0b57d0;
       --accent-hover: #0842a0;
-      --accent-soft: #d3e3fd;
+      --accent-soft: #e4eefb;
       --accent-ink: #ffffff;
       --ok: #1e8e3e;
       --warn: #e37400;
       --err: #c5221f;
       --cli-cmd-text: #137333;
-      --hover-surface: #e4eaf3;
-      --switch-off: #b8c2ce;
+      --hover-surface: #f2e5ec;
+      --switch-off: #c8c2cc;
     }
 
     body.theme-dark {
@@ -76,11 +77,12 @@
       min-width: 305px;
       background: var(--bg-side);
       border-right: 1px solid var(--border-soft);
-      padding: 14px;
+      padding: 15px 13px 13px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
       overflow-y: auto;
+      position: relative;
     }
 
     .side-top {
@@ -88,6 +90,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
+      margin-bottom: 2px;
     }
 
     .side-top-actions {
@@ -155,7 +158,7 @@
     .field {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
 
     .field-label-row {
@@ -186,6 +189,7 @@
       font-size: 11px;
       color: var(--muted);
       line-height: 1.3;
+      margin-top: 1px;
     }
 
     .link-btn {
@@ -340,10 +344,10 @@
       background: var(--bg-elevated);
       border: 1px solid var(--border-soft);
       border-radius: 12px;
-      padding: 10px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
     .status-row {
@@ -389,16 +393,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       font-size: 12px;
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     .switch {
       position: relative;
       display: inline-block;
-      width: 36px;
-      height: 20px;
+      width: 32px;
+      height: 17px;
       flex-shrink: 0;
     }
 
@@ -416,10 +420,10 @@
     .slider:before {
       content: "";
       position: absolute;
-      height: 14px;
-      width: 14px;
-      left: 3px;
-      bottom: 3px;
+      height: 12px;
+      width: 12px;
+      left: 2.5px;
+      bottom: 2.5px;
       background: #fff;
       border-radius: 50%;
       transition: 0.2s;
@@ -430,7 +434,7 @@
     }
 
     input:checked + .slider:before {
-      transform: translateX(16px);
+      transform: translateX(15px);
       background: #fff;
     }
 
@@ -470,20 +474,91 @@
     .tool-stack {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 5px;
+      margin-top: -2px;
+    }
+
+    .tool-item-row {
+      display: flex;
+      align-items: stretch;
+      gap: 5px;
     }
 
     .tool-btn {
-      width: 100%;
+      flex: 1;
       text-align: center;
-      padding: 7px 10px;
+      padding: 5px 10px;
       font-size: 12px;
       font-weight: 500;
     }
 
+    .help-q-btn {
+      width: 27px;
+      flex-shrink: 0;
+      padding: 0;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .info-popover {
+      display: none;
+      position: fixed;
+      left: 16px;
+      bottom: 52px;
+      width: 286px;
+      z-index: 120;
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .info-popover.show {
+      display: block;
+    }
+
+    .info-popover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--heading);
+    }
+
+    .info-close-btn {
+      background: var(--bg-main);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      width: 22px;
+      height: 22px;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .info-close-btn:hover {
+      background: var(--hover-surface);
+      border-color: var(--muted);
+    }
+
     .side-footer {
       margin-top: auto;
-      padding-top: 8px;
+      padding-top: 6px;
       border-top: 1px solid var(--border-soft);
       display: flex;
       justify-content: space-between;
@@ -611,12 +686,68 @@
     .msg-bot p:last-child { margin-bottom: 0; }
 
     .code-box {
+      position: relative;
       background: var(--bg-code-block);
       border: 1px solid var(--border);
       border-radius: 12px;
       margin: 10px 0;
-      overflow: visible;
+      overflow: clip;
     }
+
+    .code-box.gemini-style-code {
+      background: #0d0f12;
+      border-color: #272b33;
+    }
+
+    .code-box.gemini-style-code .code-bar {
+      background: #14181f;
+      border-bottom-color: #272b33;
+    }
+
+    .code-box.gemini-style-code .code-lang {
+      color: #9aa4b2;
+    }
+
+    .code-box.gemini-style-code .code-mini-btn {
+      background: #1b2029;
+      color: #e6edf3;
+      border-color: #2e3440;
+    }
+
+    .code-box.gemini-style-code .code-mini-btn:hover {
+      background: #252c38;
+      border-color: #454e61;
+    }
+
+    .code-box.gemini-style-code pre code {
+      color: #e6edf3;
+    }
+
+    .code-box.gemini-style-code .code-nav-popup {
+      background: #161b22;
+      border-color: #2e3440;
+    }
+
+    .code-box.gemini-style-code .code-nav-btn {
+      background: #0d0f12;
+      color: #e6edf3;
+      border-color: #2b313c;
+    }
+
+    .code-box.gemini-style-code .code-nav-btn:hover {
+      background: #1f293a;
+      color: #a8c7fa;
+      border-color: #a8c7fa;
+    }
+
+    .tok-cmt { color: #7f8c9d; font-style: italic; }
+    .tok-str { color: #a5d6ff; }
+    .tok-kw  { color: #ff7b72; font-weight: 500; }
+    .tok-fn  { color: #d2a8ff; }
+    .tok-num { color: #79c0ff; }
+    .tok-tag { color: #7ee787; }
+    .tok-attr{ color: #ffa657; }
+    .tok-punc{ color: #8b949e; }
 
     .code-bar {
       position: sticky;
@@ -670,6 +801,56 @@
       width: 13px;
       height: 13px;
       display: block;
+    }
+
+    .code-nav-popup {
+      position: sticky;
+      float: right;
+      right: 10px;
+      bottom: 10px;
+      margin-top: -32px;
+      margin-right: 10px;
+      margin-bottom: 10px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 6px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+      opacity: 0;
+      transform: translateY(4px);
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .code-box:hover .code-nav-popup,
+    .code-box:focus-within .code-nav-popup,
+    .code-nav-popup:hover {
+      opacity: 0.96;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .code-nav-btn {
+      background: var(--bg-main);
+      color: var(--text);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .code-nav-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
     }
 
     .msg-bot pre {
@@ -907,7 +1088,7 @@
       <div class="side-top">
         <div class="brand">
           <span id="brandTitle">Gemini CLI</span>
-          <span class="badge" id="brandBadge">local</span>
+          <span class="badge" id="brandBadge">local-noCli</span>
         </div>
         <div class="side-top-actions">
           <button class="btn" id="btnTheme" type="button">Dark</button>
@@ -947,7 +1128,7 @@
         <div class="model-hint" id="modelStatusHint"></div>
       </div>
 
-      <div class="field">
+      <div class="field" id="cwdFieldBlock">
         <div class="field-label-row">
           <label for="cwdInput" id="cwdLabel">Working directory</label>
           <button class="link-btn" id="btnDefaultCwd" type="button">Default</button>
@@ -958,7 +1139,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="bridgeCardBlock">
         <div class="status-row">
           <div class="status-left">
             <span class="dot offline" id="bridgeDot"></span>
@@ -978,6 +1159,24 @@
             <span class="slider"></span>
           </label>
         </div>
+
+        <div class="switch-row">
+          <label for="sysPromptFileSwitch" id="sysPromptFileLabel">Use system_prompt.txt file</label>
+          <label class="switch">
+            <input id="sysPromptFileSwitch" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="switch-row">
+          <label for="geminiStyleSwitch" id="geminiStyleLabel">Gemini style</label>
+          <label class="switch">
+            <input id="geminiStyleSwitch" type="checkbox" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
       </div>
 
       <div class="card">
@@ -994,13 +1193,30 @@
         </div>
       </div>
 
-      <div class="tool-stack">
-        <button class="btn tool-btn" id="btnSaveStandard" type="button">Update standard.txt</button>
-        <button class="btn tool-btn" id="btnResetPrompt" type="button">Reset prompt</button>
-        <button class="btn tool-btn" id="btnGenerateReadme" type="button">Generate README.md</button>
+      <div class="tool-stack" id="bottomToolStack">
+        <div class="tool-item-row" id="standardRowBlock">
+          <button class="btn tool-btn" id="btnSaveStandard" type="button">Standard.txt</button>
+          <button class="btn help-q-btn" id="btnHelpStandard" type="button" aria-label="Info Standard.txt">?</button>
+        </div>
+        <div class="tool-item-row">
+          <button class="btn tool-btn" id="btnResetPrompt" type="button">Reset prompt</button>
+          <button class="btn help-q-btn" id="btnHelpReset" type="button" aria-label="Info Reset prompt">?</button>
+        </div>
+        <div class="tool-item-row">
+          <button class="btn tool-btn" id="btnGenerateReadme" type="button">README.md</button>
+          <button class="btn help-q-btn" id="btnHelpReadme" type="button" aria-label="Info README.md">?</button>
+        </div>
       </div>
 
-      <div class="side-footer">
+      <div class="info-popover" id="toolInfoPopover" role="dialog" aria-live="polite">
+        <div class="info-popover-top">
+          <span id="infoPopoverTitle">Info</span>
+          <button class="info-close-btn" id="btnCloseInfoPopover" type="button" aria-label="Chiudi">x</button>
+        </div>
+        <div id="infoPopoverBody"></div>
+      </div>
+
+      <div class="side-footer" id="sideFooterBlock">
         <span id="portFooter">Port 127.0.0.1:8765</span>
         <span id="pasteFooter">Ctrl+V screenshot</span>
       </div>
@@ -1047,17 +1263,42 @@
   <script>
     const BRIDGE_BASE = "http://127.0.0.1:8765";
     const STORAGE_KEY = "gemini_cli_web_state_v1";
+    const THEME_STORAGE_KEY = "gemini_cli_external_theme_v1";
     const SESSION_TOKEN_THRESHOLD = 120000;
     const MODEL_PROBE_TIMEOUT_MS = 10000;
     const DEFAULT_API_KEY_PLACEHOLDER = "11.11111111111111111111111111111111111111111111111111111111111";
     let DEFAULT_CWD = "D:\\lab_codes\\AgenteCLI";
     let STANDARD_FILE_PATH = "D:\\lab_codes\\AgenteCLI\\standard.txt";
 
+    function isLocalOrigin() {
+      const proto = String(window.location.protocol || "").toLowerCase();
+      const host = String(window.location.hostname || "").toLowerCase();
+      return proto === "file:" || host === "" || host === "localhost" || host === "127.0.0.1" || host === "[::1]";
+    }
+
+    const IS_LOCAL_HOST = isLocalOrigin();
+
+    const THEME_VARS = [
+      "--bg-main",
+      "--bg-side",
+      "--bg-elevated",
+      "--bg-user",
+      "--bg-code-block",
+      "--border",
+      "--border-soft",
+      "--text",
+      "--heading",
+      "--accent",
+      "--hover-surface"
+    ];
+
     const I18N = {
       it: {
         pageTitle: "Agente Gemini Cli",
         brand: "Gemini CLI",
-        badge: "local",
+        badgeLocalCli: "local-Cli",
+        badgeLocalNoCli: "local-noCli",
+        badgeOnlineNoCli: "online-noCli",
         themeDark: "Scuro",
         themeLight: "Chiaro",
         newChat: "+ Nuova",
@@ -1072,12 +1313,10 @@
         scanBannerSub: (done, total, cur) => `${cur} (${done}/${total}) · timeout 10s`,
         modelHintNoKey: "Inserisci l'API Key per verificare i modelli",
         modelHintUnchecked: (m) => `Modello selezionato: ${m} (premi Controlla per testare)`,
-        modelHintTesting: (done, total, cur) => `Test ${cur}: ${done}/${total}...`,
-        modelHintUsable: (m) => `${m} utilizzabile su questa API Key`,
-        modelHintBlocked: (m, reason) => `${m}: ${reason}`,
-        modelHintMissing: (m) => `${m} non presente nell'elenco API`,
+        modelHintTesting: (done, total, cur) => `Test ${cur}:${done}/${total}...`, modelHintUsable: (m) => `${m} utilizzabile su questa API Key`,
+        modelHintBlocked: (m, reason) => `${m}: ${reason}`, modelHintMissing: (m) => `${m} non presente nell'elenco API`,
         modelHintError: "Errore controllo modelli",
-        modelHintRedirected: (ver, req) => `Risposto con ${ver} (richiesto ${req})`,
+        modelHintRedirected: (ver, req) => `Risposto con ${ver} (richiesto${req})`,
         compatibleModelTitle: "Utilizzabile con questa API Key",
         probeSummaryToast: (okCount, totalCount) => `Compatibili e utilizzabili: ${okCount}/${totalCount}`,
         quotaOrLimitReason: "quota / limite 0 su questa chiave",
@@ -1093,6 +1332,8 @@
         startBridge: "Avvia bridge",
         startingBridgeToast: "Invio comando di avvio bridge...",
         sessionAllowLabel: "Consenti comandi per questa sessione",
+        sysPromptFileLabel: "Usa file system_prompt.txt",
+        geminiStyleLabel: "Gemini style",
         sessionWeight: "Peso sessione",
         standardPending: "standard.txt: in attesa",
         standardBridgeOff: "standard.txt: bridge off",
@@ -1100,13 +1341,19 @@
         standardUpdated: "standard.txt: aggiornato",
         standardUpdatedToast: "standard.txt aggiornato",
         standardNeedBridgeToast: "Avvia prima il bridge per aggiornare standard.txt",
-        saveStandardBtn: "Aggiorna standard.txt",
-        resetPromptBtn: "Prompt di reset",
-        generateReadmeBtn: "Genera README.md",
+        saveStandardBtn: "Standard.txt",
+        resetPromptBtn: "Reset prompt",
+        generateReadmeBtn: "README.md",
+        infoStandardTitle: "Standard.txt",
+        infoStandardBody: "Salva su disco il file standard.txt con directory di lavoro, API Key, modello selezionato e permesso comandi di sessione.",
+        infoResetTitle: "Reset prompt",
+        infoResetBody: "Riassume i punti chiave della chat attuale, apre una chat pulita e inietta il contesto sintetico per continuare senza appesantire i token.",
+        infoReadmeTitle: "README.md",
+        infoReadmeBody: "Genera un README.md dettagliato in inglese basato sulla chat e lo salva nella cartella attiva (via bridge) oppure lo scarica dal browser.",
         portFooter: "Porta 127.0.0.1:8765",
         pasteFooter: "Ctrl+V screenshot",
         emptyTitle: "Agente Gemini Cli",
-        emptySubtitle: "Scrivi un prompt, incolla uno screenshot con Ctrl+V o chiedi un'azione nella directory di lavoro.",
+        emptySubtitle: "Scrivi un prompt, incolla uno screenshot con Ctrl+V o chiedi un'azione.",
         attachTitle: "Allega file o immagine",
         promptPlaceholder: "Chiedi qualcosa o incolla uno screenshot (Ctrl+V)...",
         sendBtn: "Invia",
@@ -1117,14 +1364,7 @@
         folderPickedToast: (p) => `Cartella selezionata: ${p}`,
         folderCancelledToast: "Selezione cartella annullata",
         folderErrorToast: (e) => `Errore apertura selettore cartella: ${e}`,
-        restoredCwdToast: (p) => `Ripristinata: ${p}`,
-        removeAttachmentTitle: "Rimuovi",
-        previewBtn: "Anteprima",
-        copyBtn: "Copia",
-        downloadBtn: "Scarica",
-        copiedToast: "Codice copiato",
-        copyFailedToast: "Impossibile copiare",
-        downloadedToast: (f) => `Scaricato ${f}`,
+        restoredCwdToast: (p) => `Ripristinata: ${p}`, removeAttachmentTitle: "Rimuovi", previewBtn: "Anteprima", copyBtn: "Copia", downloadBtn: "Scarica", scrollTopTitle: "Vai all'inizio del blocco", scrollBottomTitle: "Vai alla fine del blocco", copiedToast: "Codice copiato", copyFailedToast: "Impossibile copiare", downloadedToast: (f) => `Scaricato ${f}`,
         popupBlockedToast: "Consenti i pop-up per aprire l'anteprima",
         previewOpenedToast: "Anteprima aperta in una nuova scheda",
         pastedToast: "Screenshot / allegato incollato",
@@ -1140,17 +1380,23 @@
         resetStartedToast: "Nuova chat avviata con il contesto della sessione",
         resetErrorToast: "Errore durante il reset",
         generatingReadmeToast: "Generazione README.md in corso...",
-        readmeUserMsg: "Genera README.md in inglese nella directory di lavoro attiva.",
+        readmeUserMsg: "Genera README.md in inglese basato sulla conversazione.",
         readmeDoneMsg: "File `README.md` in inglese scritto nella directory di lavoro attiva.",
+        readmeDownloadedMsg: "File `README.md` in inglese scaricato dal browser.",
         readmeErrorPrefix: "Errore generazione README.md: ",
-        systemPrompt: (cwd) => [
-          "Sei un assistente CLI locale su Windows 11 in italiano.",
-          `Directory di lavoro attiva: ${cwd}`,
-          "Rispondi a TESTO NORMALE quando l'utente fa domande, chiede spiegazioni o vuole vedere codice o esempi direttamente nella chat.",
-          "Rispondi SOLO con un blocco JSON {\"command\":\"...\",\"reason\":\"...\"} quando l'utente chiede esplicitamente di ESEGUIRE un comando o CREARE/MODIFICARE/ELIMINARE file o cartelle sul disco.",
-          "In quei casi usa SEMPRE percorsi relativi alla directory di lavoro attiva (es. \".\\cartella\" o \"file.html\"), MAI percorsi assoluti con lettera di unita' come \"D:\\...\", e scrivi comandi PowerShell validi.",
-          "Nel campo \"reason\" scrivi una frase brevissima come \"File ciao.html creato\"."
-        ].join("\n"),
+        systemPrompt: (cwd, cliEnabled) => cliEnabled
+          ? [
+              "Sei un assistente CLI locale su Windows 11 in italiano.",
+              `Directory di lavoro attiva: ${cwd}`,
+              "Rispondi a TESTO NORMALE quando l'utente fa domande, chiede spiegazioni o vuole vedere codice o esempi direttamente nella chat.",
+              "Rispondi SOLO con un blocco JSON {\"command\":\"...\",\"reason\":\"...\"} quando l'utente chiede esplicitamente di ESEGUIRE un comando o CREARE/MODIFICARE/ELIMINARE file o cartelle sul disco.",
+              "In quei casi usa SEMPRE percorsi relativi alla directory di lavoro attiva (es. \".\\cartella\" o \"file.html\"), MAI percorsi assoluti con lettera di unita' come \"D:\\...\", e scrivi comandi PowerShell validi.",
+              "Nel campo \"reason\" scrivi una frase brevissima come \"File ciao.html creato\"."
+            ].join("\n")
+          : [
+              "Sei un assistente tecnico in italiano.",
+              "Rispondi in modo chiaro, diretto e utile nel testo della chat."
+            ].join("\n"),
         resetInstruction: [
           "Stiamo per concludere questa sessione di lavoro. Analizza i messaggi reali di questa conversazione e scrivi un riepilogo tecnico concreto e dettagliato di quello che e' stato chiesto, fatto o discusso finora (inclusi nomi di file, comandi, esempi di codice richiesti o creati e risultati), cosi' che possa servire come contesto per continuare.",
           "Includi SOLO questi punti (ESCLUDI COMPLETAMENTE il punto 3 / codice esteso per risparmiare token):",
@@ -1162,16 +1408,18 @@
         ].join("\n"),
         resetSystemRole: "Sei un assistente tecnico preciso in italiano. Riassumi fedelmente cio' che e' accaduto nella conversazione senza inventare vincoli inesistenti e senza includere codice sorgente completo.",
         resetNoteHeader: (summary) => `Riepilogo della sessione precedente (punti 1-2-4-5):\n\n${summary}\n\nHo acquisito questi dettagli e sono pronto a continuare da qui.`,
-        readmePrompt: (cwd) => [
-          `Working directory: ${cwd}.`,
-          "Genera il file completo README.md in lingua inglese spiegando in modo chiaro e dettagliato il progetto, le funzionalita', la struttura, l'uso e i progetti/attivita' discussi in questa chat e presenti nella directory di lavoro.",
-          "IMPORTANTE: racchiudi l'intero output in un unico blocco di codice delimitato da quattro backtick (````) all'inizio e alla fine. Fallo perche' il file contiene al suo interno altri blocchi di codice con tre backtick (```) che altrimenti spezzerebbero la formattazione."
+        readmePrompt: (cwd, cliEnabled) => [
+          ...(cliEnabled ? [`Working directory: ${cwd}.`] : []),
+          "Genera il file completo README.md in lingua inglese spiegando in modo chiaro e dettagliato il progetto, le funzionalita', la struttura, l'uso e i progetti/attivita' discussi in questa chat.",
+          "IMPORTANTE: racchiudi l'intero output in un unico blocco di codice delimitato da quattro backtick (````) all'inizio e alla fine, perché il file contiene al suo interno altri blocchi di codice con tre backtick (```) che altrimenti spezzerebbero la formattazione."
         ].join("\n")
       },
       en: {
         pageTitle: "Gemini CLI Agent",
         brand: "Gemini CLI",
-        badge: "local",
+        badgeLocalCli: "local-Cli",
+        badgeLocalNoCli: "local-noCli",
+        badgeOnlineNoCli: "online-noCli",
         themeDark: "Dark",
         themeLight: "Light",
         newChat: "+ New",
@@ -1207,6 +1455,8 @@
         startBridge: "Start bridge",
         startingBridgeToast: "Sending bridge start command...",
         sessionAllowLabel: "Allow commands for this session",
+        sysPromptFileLabel: "Use system_prompt.txt file",
+        geminiStyleLabel: "Gemini style",
         sessionWeight: "Session weight",
         standardPending: "standard.txt: pending",
         standardBridgeOff: "standard.txt: bridge off",
@@ -1214,13 +1464,19 @@
         standardUpdated: "standard.txt: updated",
         standardUpdatedToast: "standard.txt updated",
         standardNeedBridgeToast: "Start the bridge first to update standard.txt",
-        saveStandardBtn: "Update standard.txt",
+        saveStandardBtn: "Standard.txt",
         resetPromptBtn: "Reset prompt",
-        generateReadmeBtn: "Generate README.md",
+        generateReadmeBtn: "README.md",
+        infoStandardTitle: "Standard.txt",
+        infoStandardBody: "Writes standard.txt to disk with your working directory, API Key, selected model, and session command permission.",
+        infoResetTitle: "Reset prompt",
+        infoResetBody: "Summarizes the current chat, starts a fresh session, and injects the compact summary so you can continue without excess tokens.",
+        infoReadmeTitle: "README.md",
+        infoReadmeBody: "Generates a detailed English README.md based on the conversation and writes it to the active folder (via bridge) or downloads it in the browser.",
         portFooter: "Port 127.0.0.1:8765",
         pasteFooter: "Ctrl+V screenshot",
         emptyTitle: "Gemini CLI Agent",
-        emptySubtitle: "Write a prompt, paste a screenshot with Ctrl+V, or request an action in the working directory.",
+        emptySubtitle: "Write a prompt, paste a screenshot with Ctrl+V, or ask anything.",
         attachTitle: "Attach file or image",
         promptPlaceholder: "Ask anything or paste a screenshot (Ctrl+V)...",
         sendBtn: "Send",
@@ -1236,6 +1492,8 @@
         previewBtn: "Preview",
         copyBtn: "Copy",
         downloadBtn: "Download",
+        scrollTopTitle: "Jump to top of block",
+        scrollBottomTitle: "Jump to bottom of block",
         copiedToast: "Code copied",
         copyFailedToast: "Unable to copy",
         downloadedToast: (f) => `Downloaded ${f}`,
@@ -1254,17 +1512,23 @@
         resetStartedToast: "New chat started with session context",
         resetErrorToast: "Error during reset",
         generatingReadmeToast: "Generating README.md...",
-        readmeUserMsg: "Generate README.md in English in the active working directory.",
+        readmeUserMsg: "Generate README.md in English based on the conversation.",
         readmeDoneMsg: "File `README.md` written in the active working directory.",
+        readmeDownloadedMsg: "File `README.md` downloaded in the browser.",
         readmeErrorPrefix: "Error generating README.md: ",
-        systemPrompt: (cwd) => [
-          "You are a local CLI assistant on Windows 11.",
-          `Active working directory: ${cwd}`,
-          "Reply in PLAIN TEXT when the user asks questions, wants explanations, or asks to see code or examples directly in chat.",
-          "Reply ONLY with a JSON block {\"command\":\"...\",\"reason\":\"...\"} when the user explicitly asks to RUN a command or CREATE/MODIFY/DELETE files or folders on disk.",
-          "In those cases ALWAYS use paths relative to the active working directory (e.g. \".\\folder\" or \"file.html\"), NEVER drive-letter absolute paths like \"D:\\...\", and write valid PowerShell commands.",
-          "In \"reason\", write a very short phrase like \"Created hello.html\"."
-        ].join("\n"),
+        systemPrompt: (cwd, cliEnabled) => cliEnabled
+          ? [
+              "You are a local CLI assistant on Windows 11.",
+              `Active working directory: ${cwd}`,
+              "Reply in PLAIN TEXT when the user asks questions, wants explanations, or asks to see code or examples directly in chat.",
+              "Reply ONLY with a JSON block {\"command\":\"...\",\"reason\":\"...\"} when the user explicitly asks to RUN a command or CREATE/MODIFY/DELETE files or folders on disk.",
+              "In those cases ALWAYS use paths relative to the active working directory (e.g. \".\\folder\" or \"file.html\"), NEVER drive-letter absolute paths like \"D:\\...\", and write valid PowerShell commands.",
+              "In \"reason\", write a very short phrase like \"Created hello.html\"."
+            ].join("\n")
+          : [
+              "You are a helpful technical assistant.",
+              "Reply clearly and concisely in plain text or Markdown."
+            ].join("\n"),
         resetInstruction: [
           "We are about to wrap up this working session. Analyze the actual messages in this conversation and write a concrete, detailed technical summary of what was requested, done, or discussed so far (including file names, commands, requested/created code snippets, and outcomes) so it can serve as context to continue.",
           "Include ONLY these sections (COMPLETELY EXCLUDE section 3 / extended code to save tokens):",
@@ -1276,9 +1540,9 @@
         ].join("\n"),
         resetSystemRole: "You are a precise technical assistant. Summarize faithfully what happened in the conversation without inventing constraints and without including full source code.",
         resetNoteHeader: (summary) => `Previous session context (sections 1-2-4-5):\n\n${summary}\n\nI have these details and am ready to continue from here.`,
-        readmePrompt: (cwd) => [
-          `Working directory: ${cwd}.`,
-          "Generate a complete README.md in English clearly and thoroughly explaining the project, features, structure, usage, and projects/activities discussed in this chat and present in the working directory.",
+        readmePrompt: (cwd, cliEnabled) => [
+          ...(cliEnabled ? [`Working directory: ${cwd}.`] : []),
+          "Generate a complete README.md in English clearly and thoroughly explaining the project, features, structure, usage, and projects/activities discussed in this chat.",
           "IMPORTANT: wrap the entire output in a single fenced block delimited by four backticks (````) at the start and end, because the file itself contains inner triple-backtick (```) code blocks."
         ].join("\n")
       }
@@ -1296,6 +1560,7 @@
     const T = I18N[LANG];
 
     const els = {
+      brandBadge: document.getElementById("brandBadge"),
       apiKey: document.getElementById("apiKeyInput"),
       btnToggleKey: document.getElementById("btnToggleKey"),
       btnResetKey: document.getElementById("btnResetKey"),
@@ -1307,21 +1572,34 @@
       modelDdVal: document.getElementById("modelDdVal"),
       modelDdMenu: document.getElementById("modelDdMenu"),
       modelStatusHint: document.getElementById("modelStatusHint"),
+      cwdFieldBlock: document.getElementById("cwdFieldBlock"),
       cwdInput: document.getElementById("cwdInput"),
       btnDefaultCwd: document.getElementById("btnDefaultCwd"),
       btnBrowseDir: document.getElementById("btnBrowseDir"),
+      bridgeCardBlock: document.getElementById("bridgeCardBlock"),
       bridgeDot: document.getElementById("bridgeDot"),
       bridgeStatusText: document.getElementById("bridgeStatusText"),
       btnCheckBridge: document.getElementById("btnCheckBridge"),
       btnStartBridge: document.getElementById("btnStartBridge"),
       sessionAllowSwitch: document.getElementById("sessionAllowSwitch"),
+      sysPromptFileSwitch: document.getElementById("sysPromptFileSwitch"),
+      geminiStyleSwitch: document.getElementById("geminiStyleSwitch"),
       sessionPctLabel: document.getElementById("sessionPctLabel"),
       sessionMeterFill: document.getElementById("sessionMeterFill"),
       sessionStandardState: document.getElementById("sessionStandardState"),
       lastCmdStatus: document.getElementById("lastCmdStatus"),
+      standardRowBlock: document.getElementById("standardRowBlock"),
       btnSaveStandard: document.getElementById("btnSaveStandard"),
       btnResetPrompt: document.getElementById("btnResetPrompt"),
       btnGenerateReadme: document.getElementById("btnGenerateReadme"),
+      btnHelpStandard: document.getElementById("btnHelpStandard"),
+      btnHelpReset: document.getElementById("btnHelpReset"),
+      btnHelpReadme: document.getElementById("btnHelpReadme"),
+      toolInfoPopover: document.getElementById("toolInfoPopover"),
+      infoPopoverTitle: document.getElementById("infoPopoverTitle"),
+      infoPopoverBody: document.getElementById("infoPopoverBody"),
+      btnCloseInfoPopover: document.getElementById("btnCloseInfoPopover"),
+      sideFooterBlock: document.getElementById("sideFooterBlock"),
       btnTheme: document.getElementById("btnTheme"),
       btnNewChat: document.getElementById("btnNewChat"),
       chatScanBanner: document.getElementById("chatScanBanner"),
@@ -1352,12 +1630,123 @@
     let bridgeOnline = false;
     let pollTimer = null;
     let apiTokenTotal = 0;
+    let externalSystemPromptText = "";
+    let externalThemeConfig = null;
+
+    function isGeminiStyleEnabled() {
+      return Boolean(els.geminiStyleSwitch && els.geminiStyleSwitch.checked);
+    }
+
+    function refreshAllRenderedCodeBlocks() {
+      const enabled = isGeminiStyleEnabled();
+      document.querySelectorAll(".code-box[data-code-body]").forEach((box) => {
+        const rawCode = box.getAttribute("data-code-body") || "";
+        const codeLang = box.getAttribute("data-code-lang") || "code";
+        const codeEl = box.querySelector("pre code");
+        box.classList.toggle("gemini-style-code", enabled);
+        if (codeEl) {
+          if (enabled) {
+            codeEl.innerHTML = highlightCodeHtml(rawCode, codeLang);
+          } else {
+            codeEl.textContent = rawCode;
+          }
+        }
+      });
+    }
+
+    function highlightCodeHtml(code, lang) {
+      const l = String(lang || "").toLowerCase();
+      const tokens = [];
+      const toAlphaId = (n) => {
+        let x = n;
+        let s = "";
+        do {
+          s = String.fromCharCode(97 + (x % 26)) + s;
+          x = Math.floor(x / 26) - 1;
+        } while (x >= 0);
+        return s;
+      };
+      const pushTok = (cls, text) => {
+        const idx = tokens.length;
+        tokens.push(`<span class="${cls}">${escapeHtml(text)}</span>`);
+        return `\u0002${toAlphaId(idx)}\u0002`;
+      };
+
+      let work = String(code);
+
+      work = work.replace(/(\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|#[^\r\n]*|<!--[\s\S]*?-->)/g, (m) => pushTok("tok-cmt", m));
+      work = work.replace(/(`(?:\\[\s\S]|[^`])*`|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')/g, (m) => pushTok("tok-str", m));
+
+      if (l === "html" || l === "htm" || l === "xml" || l === "svg") {
+        work = work.replace(/(<\/?)([a-zA-Z0-9:-]+)([^>]*?)(\/?>)/g, (_, open, tag, attrs, close) => {
+          const coloredAttrs = attrs.replace(/([a-zA-Z0-9_:-]+)(\s*=\s*)(\u0002[a-z]+\u0002)/g, (__, aName, eq, tok) =>
+            `${pushTok("tok-attr", aName)}${pushTok("tok-punc", eq)}${tok}`
+          );
+          return `${pushTok("tok-punc", open)}${pushTok("tok-tag", tag)}${coloredAttrs}${pushTok("tok-punc", close)}`;
+        });
+      } else {
+        const kwRegex = /\b(function|return|const|let|var|if|else|for|while|switch|case|break|continue|new|try|catch|finally|throw|async|await|class|extends|import|from|export|default|typeof|instanceof|in|of|true|false|null|undefined|Sub|End|Function|Dim|Set|As|Then|ElseIf|Next|Select|Param|Begin|Process|End|foreach)\b/g;
+        work = work.replace(kwRegex, (m) => pushTok("tok-kw", m));
+        work = work.replace(/\b([a-zA-Z_$][a-zA-Z0-9_$]*)\s*(?=\()/g, (_, fnName) => pushTok("tok-fn", fnName));
+        work = work.replace(/\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?)\b/g, (m) => pushTok("tok-num", m));
+      }
+
+      const escaped = escapeHtml(work);
+      return escaped.replace(/\u0002([a-z]+)\u0002/g, (_, alpha) => {
+        let idx = 0;
+        for (let i = 0; i < alpha.length; i++) {
+          idx = idx * 26 + (alpha.charCodeAt(i) - 97) + 1;
+        }
+        return tokens[idx - 1] || "";
+      });
+    }
+
+    function isCliModeActive() {
+      return IS_LOCAL_HOST && bridgeOnline;
+    }
+
+    function applyRuntimeModeVisibility() {
+      if (!IS_LOCAL_HOST) {
+        els.brandBadge.textContent = T.badgeOnlineNoCli;
+        els.cwdFieldBlock.style.display = "none";
+        els.bridgeCardBlock.style.display = "none";
+        els.standardRowBlock.style.display = "none";
+        els.sessionStandardState.style.display = "none";
+        els.lastCmdStatus.style.display = "none";
+        els.sideFooterBlock.style.display = "none";
+      } else {
+        els.brandBadge.textContent = bridgeOnline ? T.badgeLocalCli : T.badgeLocalNoCli;
+        els.cwdFieldBlock.style.display = "";
+        els.bridgeCardBlock.style.display = "";
+        els.standardRowBlock.style.display = "";
+        els.sessionStandardState.style.display = "";
+        els.lastCmdStatus.style.display = "";
+        els.sideFooterBlock.style.display = "";
+      }
+    }
+
+    function openToolInfoPopover(title, body, anchorBtn) {
+      els.infoPopoverTitle.textContent = title;
+      els.infoPopoverBody.textContent = body;
+      els.toolInfoPopover.classList.add("show");
+      if (anchorBtn) {
+        const rect = anchorBtn.getBoundingClientRect();
+        const popHeight = els.toolInfoPopover.offsetHeight || 110;
+        const topPos = Math.max(12, rect.top - popHeight - 8);
+        els.toolInfoPopover.style.top = `${topPos}px`;
+        els.toolInfoPopover.style.bottom = "auto";
+        els.toolInfoPopover.style.left = "14px";
+      }
+    }
+
+    function closeToolInfoPopover() {
+      els.toolInfoPopover.classList.remove("show");
+    }
 
     function applyLocaleTexts() {
       document.documentElement.lang = LANG;
       document.title = T.pageTitle;
       document.getElementById("brandTitle").textContent = T.brand;
-      document.getElementById("brandBadge").textContent = T.badge;
       document.getElementById("btnNewChat").textContent = T.newChat;
       document.getElementById("apiKeyLabel").textContent = T.apiKeyLabel;
       document.getElementById("btnResetKey").textContent = T.resetKey;
@@ -1372,6 +1761,8 @@
       els.btnCheckBridge.textContent = T.verify;
       els.btnStartBridge.textContent = T.startBridge;
       document.getElementById("sessionAllowLabel").textContent = T.sessionAllowLabel;
+      document.getElementById("sysPromptFileLabel").textContent = T.sysPromptFileLabel;
+      document.getElementById("geminiStyleLabel").textContent = T.geminiStyleLabel;
       document.getElementById("sessionWeightLabel").textContent = T.sessionWeight;
       els.btnSaveStandard.textContent = T.saveStandardBtn;
       els.btnResetPrompt.textContent = T.resetPromptBtn;
@@ -1386,6 +1777,91 @@
       els.btnSend.textContent = T.sendBtn;
       els.bridgeStatusText.textContent = bridgeOnline ? T.bridgeOnline : T.bridgeOffline;
       els.sessionStandardState.textContent = T.standardPending;
+      applyRuntimeModeVisibility();
+    }
+
+    function applyExternalThemeForCurrentMode() {
+      if (!externalThemeConfig) return;
+      const isDark = document.body.classList.contains("theme-dark");
+      const modeMap = isDark ? externalThemeConfig.dark : externalThemeConfig.light;
+      if (!modeMap || typeof modeMap !== "object") return;
+
+      const geminiCodeActive = isGeminiStyleEnabled();
+      for (const key of THEME_VARS) {
+        if (key === "--bg-code-block" && geminiCodeActive) {
+          document.body.style.removeProperty(key);
+          continue;
+        }
+        if (modeMap[key]) {
+          document.body.style.setProperty(key, modeMap[key]);
+        } else {
+          document.body.style.removeProperty(key);
+        }
+      }
+      if (!modeMap["--heading"] && modeMap["--text"]) {
+        document.body.style.setProperty("--heading", modeMap["--text"]);
+      }
+      if (!modeMap["--hover-surface"] && modeMap["--bg-side"]) {
+        document.body.style.setProperty("--hover-surface", modeMap["--bg-side"]);
+      }
+    }
+
+    function loadCachedExternalTheme() {
+      try {
+        const raw = localStorage.getItem(THEME_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.light || parsed.dark)) {
+          externalThemeConfig = parsed;
+          applyExternalThemeForCurrentMode();
+        }
+      } catch (_) {}
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(String(b64 || "").trim());
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    async function loadExternalThemeJson() {
+      if (!bridgeOnline) return null;
+      try {
+        let resp = null;
+        try {
+          resp = await fetch(`${BRIDGE_BASE}/theme`, { method: "GET", cache: "no-store" });
+        } catch (_) {
+          resp = null;
+        }
+
+        if (resp && resp.ok) {
+          const data = await resp.json();
+          const candidate = data && data.theme ? data.theme : data;
+          if (candidate && (candidate.light || candidate.dark)) {
+            externalThemeConfig = candidate;
+            localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(externalThemeConfig));
+            applyExternalThemeForCurrentMode();
+            return externalThemeConfig;
+          }
+        }
+
+        const cmd = `if(Test-Path -LiteralPath '.\\theme.json'){[Convert]::ToBase64String([System.IO.File]::ReadAllBytes((Resolve-Path '.\\theme.json')))}`;
+        const outData = await runBridgeDirect(cmd, getActiveCwd());
+        const b64Out = (outData && outData.output ? String(outData.output) : "").trim();
+        if (b64Out) {
+          const parsed = JSON.parse(base64ToUtf8(b64Out));
+          if (parsed && (parsed.light || parsed.dark)) {
+            externalThemeConfig = parsed;
+            localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(externalThemeConfig));
+            applyExternalThemeForCurrentMode();
+            return externalThemeConfig;
+          }
+        }
+      } catch (_) {}
+      return null;
     }
 
     function setScanBanner(visible, done = 0, total = 0, currentModel = "") {
@@ -1702,6 +2178,7 @@
     function applyTheme(dark) {
       document.body.classList.toggle("theme-dark", Boolean(dark));
       els.btnTheme.textContent = dark ? T.themeLight : T.themeDark;
+      applyExternalThemeForCurrentMode();
     }
 
     function getActiveCwd() {
@@ -1714,6 +2191,8 @@
         apiKey: els.apiKey.value.trim(),
         model: selectedModel,
         sessionAllow: els.sessionAllowSwitch.checked,
+        useSystemPromptFile: els.sysPromptFileSwitch.checked,
+        geminiStyle: els.geminiStyleSwitch.checked,
         darkTheme: document.body.classList.contains("theme-dark")
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -1751,6 +2230,9 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) {
           els.sessionAllowSwitch.checked = true;
+          els.sysPromptFileSwitch.checked = true;
+          els.geminiStyleSwitch.checked = true;
+          loadCachedExternalTheme();
           renderModelDropdown();
           evaluateSelectedModelStatus();
           return;
@@ -1762,16 +2244,47 @@
           ensureModelEntry(selectedModel);
         }
         els.sessionAllowSwitch.checked = data.sessionAllow !== undefined ? Boolean(data.sessionAllow) : true;
+        els.sysPromptFileSwitch.checked = data.useSystemPromptFile !== undefined ? Boolean(data.useSystemPromptFile) : true;
+        els.geminiStyleSwitch.checked = data.geminiStyle !== undefined ? Boolean(data.geminiStyle) : true;
         applyTheme(Boolean(data.darkTheme));
       } catch (_) {
         els.sessionAllowSwitch.checked = true;
+        els.sysPromptFileSwitch.checked = true;
+        els.geminiStyleSwitch.checked = true;
         applyTheme(false);
       }
+      loadCachedExternalTheme();
       renderModelDropdown();
       evaluateSelectedModelStatus();
     }
 
+    async function loadExternalSystemPrompt() {
+      if (!bridgeOnline) {
+        externalSystemPromptText = "";
+        return "";
+      }
+      try {
+        const cwd = encodeURIComponent(getActiveCwd());
+        const resp = await fetch(`${BRIDGE_BASE}/system-prompt?cwd=${cwd}`, { method: "GET", cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+        if (data && data.ok && typeof data.prompt === "string" && data.prompt.trim()) {
+          externalSystemPromptText = data.prompt;
+          return externalSystemPromptText;
+        }
+      } catch (_) {}
+      externalSystemPromptText = "";
+      return "";
+    }
+
     async function checkBridge(quiet = false) {
+      if (!IS_LOCAL_HOST) {
+        bridgeOnline = false;
+        externalSystemPromptText = "";
+        applyRuntimeModeVisibility();
+        return false;
+      }
+
       try {
         const resp = await fetch(`${BRIDGE_BASE}/health`, { method: "GET", cache: "no-store" });
         if (!resp.ok) throw new Error("HTTP " + resp.status);
@@ -1779,11 +2292,16 @@
         bridgeOnline = Boolean(json && (json.ok === true || json.status === "ok"));
         if (bridgeOnline) {
           applyStandardDefaults(json, false);
+          await loadExternalSystemPrompt();
+          await loadExternalThemeJson();
         }
       } catch (_) {
         bridgeOnline = false;
+        externalSystemPromptText = "";
         els.sessionStandardState.textContent = T.standardBridgeOff;
       }
+
+      applyRuntimeModeVisibility();
 
       if (bridgeOnline) {
         els.bridgeDot.className = "dot online";
@@ -1837,6 +2355,8 @@
         const data = await resp.json();
         if (data && data.ok && !data.cancelled && data.path) {
           els.cwdInput.value = data.path;
+          await loadExternalSystemPrompt();
+          await loadExternalThemeJson();
           showToast(T.folderPickedToast(data.path));
         } else {
           showToast(T.folderCancelledToast);
@@ -2030,8 +2550,36 @@
       showToast(T.downloadedToast(filename));
     }
 
+    function downloadTextFile(content, filename) {
+      const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(T.downloadedToast(filename));
+    }
+
+    function scrollCodeBlockToEdge(box, edge) {
+      const scroller = els.chatScroll;
+      if (!scroller || !box) return;
+      const boxRect = box.getBoundingClientRect();
+      const scrollerRect = scroller.getBoundingClientRect();
+      if (edge === "top") {
+        const delta = boxRect.top - scrollerRect.top - 12;
+        scroller.scrollTop += delta;
+      } else {
+        const delta = boxRect.bottom - scrollerRect.bottom + 12;
+        scroller.scrollTop += delta;
+      }
+    }
+
     function renderFormattedInto(container, text) {
       const parts = String(text).split(/(```[\s\S]*?```)/g);
+      const geminiCodeEnabled = isGeminiStyleEnabled();
       parts.forEach((part) => {
         if (part.startsWith("```") && part.endsWith("```")) {
           const withoutFence = part.slice(3, -3);
@@ -2040,7 +2588,9 @@
           const codeBody = firstLineMatch ? withoutFence.slice(firstLineMatch[0].length) : withoutFence;
 
           const box = document.createElement("div");
-          box.className = "code-box";
+          box.className = "code-box" + (geminiCodeEnabled ? " gemini-style-code" : "");
+          box.setAttribute("data-code-body", codeBody);
+          box.setAttribute("data-code-lang", lang);
 
           const bar = document.createElement("div");
           bar.className = "code-bar";
@@ -2087,11 +2637,42 @@
 
           const pre = document.createElement("pre");
           const codeEl = document.createElement("code");
-          codeEl.textContent = codeBody;
+          if (geminiCodeEnabled) {
+            codeEl.innerHTML = highlightCodeHtml(codeBody, lang);
+          } else {
+            codeEl.textContent = codeBody;
+          }
           pre.appendChild(codeEl);
+
+          const navPopup = document.createElement("div");
+          navPopup.className = "code-nav-popup";
+
+          const btnUp = document.createElement("button");
+          btnUp.className = "code-nav-btn";
+          btnUp.type = "button";
+          btnUp.textContent = "↑";
+          btnUp.title = T.scrollTopTitle;
+          btnUp.onclick = (e) => {
+            e.stopPropagation();
+            scrollCodeBlockToEdge(box, "top");
+          };
+
+          const btnDown = document.createElement("button");
+          btnDown.className = "code-nav-btn";
+          btnDown.type = "button";
+          btnDown.textContent = "↓";
+          btnDown.title = T.scrollBottomTitle;
+          btnDown.onclick = (e) => {
+            e.stopPropagation();
+            scrollCodeBlockToEdge(box, "bottom");
+          };
+
+          navPopup.appendChild(btnUp);
+          navPopup.appendChild(btnDown);
 
           box.appendChild(bar);
           box.appendChild(pre);
+          box.appendChild(navPopup);
           container.appendChild(box);
           return;
         }
@@ -2135,6 +2716,9 @@
     }
 
     async function runBridgeDirect(command, cwd) {
+      if (!IS_LOCAL_HOST) {
+        throw new Error(T.bridgeOfflineToast);
+      }
       if (!bridgeOnline) {
         await checkBridge(true);
       }
@@ -2206,7 +2790,7 @@
       const wrap = document.createElement("div");
       wrap.className = "msg-bot";
 
-      const action = extractAction(rawText);
+      const action = isCliModeActive() ? extractAction(rawText) : null;
       if (!action) {
         renderFormattedInto(wrap, rawText);
         els.chatInner.appendChild(wrap);
@@ -2309,8 +2893,18 @@
       els.chatScroll.scrollTop = els.chatScroll.scrollHeight;
     }
 
-    function buildSystemPrompt() {
-      return T.systemPrompt(getActiveCwd());
+    async function buildSystemPrompt() {
+      const cwd = getActiveCwd();
+      const cliEnabled = isCliModeActive();
+      if (cliEnabled && els.sysPromptFileSwitch.checked) {
+        if (!externalSystemPromptText && bridgeOnline) {
+          await loadExternalSystemPrompt();
+        }
+        if (externalSystemPromptText && externalSystemPromptText.trim()) {
+          return externalSystemPromptText.replace(/\{cwd\}|<cwd>/g, cwd);
+        }
+      }
+      return T.systemPrompt(cwd, cliEnabled);
     }
 
     async function callGeminiRaw(contentsPayload, customSystemPrompt = null) {
@@ -2323,13 +2917,14 @@
 
       const model = selectedModel;
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const resolvedSystemPrompt = customSystemPrompt || await buildSystemPrompt();
 
       const resp = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           systemInstruction: {
-            parts: [{ text: customSystemPrompt || buildSystemPrompt() }]
+            parts: [{ text: resolvedSystemPrompt }]
           },
           contents: contentsPayload
         })
@@ -2461,7 +3056,7 @@
       return btoa(bin);
     }
 
-    async function handleGenerateReadmeViaCli() {
+    async function handleGenerateReadme() {
       if (!els.apiKey.value.trim()) {
         showToast(T.missingApiKeyToast);
         els.apiKey.focus();
@@ -2470,13 +3065,14 @@
 
       saveSettings();
       const cwd = getActiveCwd();
+      const cliEnabled = isCliModeActive();
       els.btnGenerateReadme.disabled = true;
       showToast(T.generatingReadmeToast);
       appendUserMessage(T.readmeUserMsg, []);
 
       const readmePayload = [
         ...history,
-        { role: "user", parts: [{ text: T.readmePrompt(cwd) }] }
+        { role: "user", parts: [{ text: T.readmePrompt(cwd, cliEnabled) }] }
       ];
 
       try {
@@ -2485,13 +3081,18 @@
           "You are a technical documentation assistant. Output ONLY the detailed English README.md wrapped in ```` ... ````."
         );
         const readmeContent = unwrapQuadFence(rawReadme);
-        const b64 = utf8ToBase64(readmeContent);
-        const writeCmd = `$bytes = [System.Convert]::FromBase64String('${b64}'); [System.IO.File]::WriteAllBytes((Join-Path (Get-Location) 'README.md'), $bytes)`;
 
-        await runBridgeDirect(writeCmd, cwd);
-        appendBotMessage(T.readmeDoneMsg);
+        if (cliEnabled) {
+          const b64 = utf8ToBase64(readmeContent);
+          const writeCmd = `$bytes = [System.Convert]::FromBase64String('${b64}'); [System.IO.File]::WriteAllBytes((Join-Path (Get-Location) 'README.md'), $bytes)`;
+          await runBridgeDirect(writeCmd, cwd);
+          appendBotMessage(T.readmeDoneMsg);
+        } else {
+          downloadTextFile(readmeContent, "README.md");
+          appendBotMessage(`${T.readmeDownloadedMsg}\n\n\`\`\`\`md\n${readmeContent}\n\`\`\`\``);
+        }
       } catch (err) {
-        setLastCmdStatus("ERR", true);
+        if (cliEnabled) setLastCmdStatus("ERR", true);
         appendBotMessage(T.readmeErrorPrefix + (err && err.message ? err.message : String(err)));
       } finally {
         els.btnGenerateReadme.disabled = false;
@@ -2511,7 +3112,37 @@
       if (!els.modelDropdown.contains(e.target)) {
         closeModelDropdown();
       }
+      if (!els.toolInfoPopover.contains(e.target) && !e.target.closest(".help-q-btn")) {
+        closeToolInfoPopover();
+      }
     });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeToolInfoPopover();
+        closeModelDropdown();
+      }
+    });
+
+    els.btnHelpStandard.onclick = (e) => {
+      e.stopPropagation();
+      openToolInfoPopover(T.infoStandardTitle, T.infoStandardBody, els.btnHelpStandard);
+    };
+
+    els.btnHelpReset.onclick = (e) => {
+      e.stopPropagation();
+      openToolInfoPopover(T.infoResetTitle, T.infoResetBody, els.btnHelpReset);
+    };
+
+    els.btnHelpReadme.onclick = (e) => {
+      e.stopPropagation();
+      openToolInfoPopover(T.infoReadmeTitle, T.infoReadmeBody, els.btnHelpReadme);
+    };
+
+    els.btnCloseInfoPopover.onclick = (e) => {
+      e.stopPropagation();
+      closeToolInfoPopover();
+    };
 
     els.btnToggleKey.onclick = () => {
       const hidden = els.apiKey.type === "password";
@@ -2545,6 +3176,17 @@
     };
 
     els.sessionAllowSwitch.onchange = saveSettings;
+    els.sysPromptFileSwitch.onchange = async () => {
+      saveSettings();
+      if (els.sysPromptFileSwitch.checked && bridgeOnline) {
+        await loadExternalSystemPrompt();
+      }
+    };
+    els.geminiStyleSwitch.onchange = () => {
+      saveSettings();
+      applyExternalThemeForCurrentMode();
+      refreshAllRenderedCodeBlocks();
+    };
     els.btnDefaultCwd.onclick = resetDefaultCwd;
     els.btnBrowseDir.onclick = browseDirectory;
     els.btnCheckBridge.onclick = () => checkBridge(false);
@@ -2553,7 +3195,7 @@
 
     els.btnNewChat.onclick = clearChatView;
     els.btnResetPrompt.onclick = handleResetPromptToNewChat;
-    els.btnGenerateReadme.onclick = handleGenerateReadmeViaCli;
+    els.btnGenerateReadme.onclick = handleGenerateReadme;
 
     els.btnClip.onclick = () => els.filePicker.click();
     els.filePicker.onchange = async (e) => {

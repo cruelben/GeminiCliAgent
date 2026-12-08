@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/x-icon" href="icon.ico" />
+  <title>Customize Tool — Gemini CLI Theme</title>
+  <style>
+    :root {
+      --bg-main: #f5f9fc;
+      --bg-side: #fbf3f6;
+      --bg-elevated: #fcfdff;
+      --bg-user: #f6e7ee;
+      --bg-code-block: #eef4fa;
+      --bg-code-inline: rgba(11, 87, 208, 0.08);
+      --border: #d8e2ec;
+      --border-soft: #e5d8df;
+      --text: #1f1f1f;
+      --heading: #0b1f3a;
+      --muted: #5c6270;
+      --accent: #0b57d0;
+      --accent-hover: #0842a0;
+      --accent-soft: #e4eefb;
+      --accent-ink: #ffffff;
+      --ok: #1e8e3e;
+      --warn: #e37400;
+      --err: #c5221f;
+      --cli-cmd-text: #137333;
+      --hover-surface: #f2e5ec;
+      --switch-off: #c8c2cc;
+    }
+
+    body.theme-dark {
+      --bg-main: #141517;
+      --bg-side: #1d1f22;
+      --bg-elevated: #25282c;
+      --bg-user: #2b262d;
+      --bg-code-block: #1b1e23;
+      --bg-code-inline: rgba(255, 255, 255, 0.08);
+      --border: #383d45;
+      --border-soft: #2e3239;
+      --text: #e6e8ec;
+      --heading: #f4f6f8;
+      --muted: #9ea5b0;
+      --accent: #a8c7fa;
+      --accent-hover: #bdd4fb;
+      --accent-soft: #283142;
+      --accent-ink: #062e6f;
+      --ok: #34a853;
+      --warn: #fbbc04;
+      --err: #f28b82;
+      --cli-cmd-text: #a8dab5;
+      --hover-surface: #2f333a;
+      --switch-off: #4a4d52;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg-main);
+      color: var(--text);
+      font-family: "Google Sans", "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 14px;
+      transition: background 0.16s, color 0.16s;
+    }
+
+    .app {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .panel-left {
+      width: 340px;
+      min-width: 340px;
+      background: var(--bg-side);
+      border-right: 1px solid var(--border-soft);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow-y: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 16px;
+      color: var(--heading);
+    }
+
+    .title-wrap span {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .btn {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--hover-surface);
+      border-color: var(--muted);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--heading);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preset-row, .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .var-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .var-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-main);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .var-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .var-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .var-name {
+      color: var(--heading);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .var-key {
+      font-family: Consolas, monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
+    .color-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    input[type="color"] {
+      width: 30px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .hex-input {
+      width: 78px;
+      background: var(--bg-elevated);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 6px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+    }
+
+    .panel-right {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .right-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .right-header h2 {
+      margin: 0;
+      font-size: 15px;
+      color: var(--heading);
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .macro-shell {
+      display: flex;
+      min-height: 540px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg-main);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .macro-sidebar {
+      width: 245px;
+      min-width: 245px;
+      background: var(--bg-side);
+      border-right: 1px solid var(--border-soft);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      transition: outline 0.12s;
+    }
+
+    .macro-main {
+      flex: 1;
+      background: var(--bg-main);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+    }
+
+    .macro-chat-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px dashed transparent;
+    }
+
+    .macro-box {
+      border-radius: 10px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-elevated);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .macro-user-bubble {
+      align-self: flex-end;
+      max-width: 72%;
+      background: var(--bg-user);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 9px 14px;
+      font-size: 13px;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .macro-bot-text {
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .macro-code {
+      background: var(--bg-code-block);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .macro-code-top {
+      background: var(--bg-side);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 6px 10px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .macro-code-body {
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+
+    .macro-composer {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .macro-pill-btn {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .macro-selected {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    .macro-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    textarea.json-out {
+      width: 100%;
+      min-height: 150px;
+      background: var(--bg-code-block);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--heading);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="panel-left">
+      <div class="top-bar">
+        <div class="title-wrap">
+          <h1>Customize Tool</h1>
+          <span id="bridgeInfo">Bridge :8765 · non verificato</span>
+        </div>
+        <button class="btn" id="btnToggleMode" type="button">Tema Scuro</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Preset rapidi</span>
+          <span class="hint-text" id="activeModeLabel">Chiaro</span>
+        </div>
+        <div class="preset-row">
+          <button class="btn" id="btnPreset1" type="button">Preset 1</button>
+          <button class="btn" id="btnPreset2" type="button">Preset 2</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Colori macro riquadri</span>
+          <span class="hint-text" id="selectedVarLabel">--bg-main</span>
+        </div>
+        <div class="var-list" id="varList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>File esterno theme.json</span>
+        </div>
+        <div class="action-grid">
+          <button class="btn btn-primary" id="btnSaveThemeBridge" type="button">Salva theme.json</button>
+          <button class="btn" id="btnLoadThemeBridge" type="button">Leggi theme.json</button>
+        </div>
+        <div class="action-grid">
+          <button class="btn" id="btnSavePersonalPreset" type="button">Salva Personal Preset</button>
+          <button class="btn" id="btnDownloadJson" type="button">Scarica</button>
+        </div>
+        <div class="action-grid">
+          <button class="btn" id="btnCopyJson" type="button">Copia JSON</button>
+          <button class="btn" id="btnApplyToIndex" type="button">Aggiorna index</button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="panel-right">
+      <div class="right-header">
+        <div>
+          <h2>Schemino a macro riquadri (anteprima live)</h2>
+          <div class="hint-text">Clicca su un macro riquadro per selezionare e modificare i colori con testo scuro ben leggibile.</div>
+        </div>
+        <div class="status-line">
+          <span id="cwdDisplay">Cartella: D:\lab_codes\AgenteCLI</span>
+        </div>
+      </div>
+
+      <div class="macro-shell">
+        <div class="macro-sidebar" id="macroSidebar" data-focus="--bg-side">
+          <span class="macro-tag">1. SIDEBAR (--bg-side)</span>
+          <div class="macro-box" id="macroCard1" data-focus="--bg-elevated">
+            <strong>Card / Input</strong><br />
+            <span class="hint-text">Testo nero leggibile su card chiara</span>
+          </div>
+          <div class="macro-box" id="macroCard2" data-focus="--bg-elevated">
+            <strong>Stato &amp; Peso sessione</strong><br />
+            <span class="hint-text">Bordi soft e contrasto netto</span>
+          </div>
+        </div>
+
+        <div class="macro-main" id="macroMain" data-focus="--bg-main">
+          <div class="macro-chat-area" id="macroChatArea" data-focus="--bg-main">
+            <span class="macro-tag">2. AREA CHAT (--bg-main)</span>
+
+            <div class="macro-user-bubble" id="macroUser" data-focus="--bg-user">
+              <strong>3. Bolla utente (--bg-user)</strong><br />
+              Mostrami un esempio con colori tenui e leggibili.
+            </div>
+
+            <div class="macro-bot-text">
+              Risposta del modello con testo scuro su sfondo chiaro per una lettura comoda.
+            </div>
+
+            <div class="macro-code" id="macroCode" data-focus="--bg-code-block">
+              <div class="macro-code-top">
+                <span>4. BLOCCO CODICE (--bg-code-block)</span>
+                <span>Anteprima · Copia · Scarica</span>
+              </div>
+              <div class="macro-code-body">&lt;div class="box"&gt;Ciao dal blocco codice&lt;/div&gt;</div>
+            </div>
+          </div>
+
+          <div class="macro-composer" id="macroComposer" data-focus="--bg-elevated">
+            <div>
+              <span class="macro-tag">5. BARRA COMPOSIZIONE (--bg-elevated)</span><br />
+              <span class="hint-text">Scrivi un messaggio o incolla uno screenshot...</span>
+            </div>
+            <span class="macro-pill-btn" id="macroAccentBtn" data-focus="--accent">Invia</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Contenuto JSON generato per il file esterno (theme.json)</span>
+          <button class="btn" id="btnSyncFromJson" type="button">Applica JSON in anteprima</button>
+        </div>
+        <textarea class="json-out" id="jsonOutput" spellcheck="false"></textarea>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const BRIDGE_URL = "http://127.0.0.1:8765";
+    const DEFAULT_CWD = "D:\\lab_codes\\AgenteCLI";
+    const PERSONAL_PRESET_STORAGE_KEY = "customize_tool_personal_preset_v1";
+
+    const DEFAULT_PERSONAL_PRESET = {
+      light: {
+        "--bg-main": "#f5f9fc",
+        "--bg-side": "#fbf3f6",
+        "--bg-elevated": "#fcfdff",
+        "--bg-user": "#f6e7ee",
+        "--bg-code-block": "#eef4fa",
+        "--border": "#d8e2ec",
+        "--border-soft": "#e5d8df",
+        "--text": "#1f1f1f",
+        "--heading": "#0b1f3a",
+        "--accent": "#0b57d0",
+        "--hover-surface": "#f2e5ec"
+      },
+      dark: {
+        "--bg-main": "#141517",
+        "--bg-side": "#1d1f22",
+        "--bg-elevated": "#25282c",
+        "--bg-user": "#2b262d",
+        "--bg-code-block": "#1b1e23",
+        "--border": "#383d45",
+        "--border-soft": "#2e3239",
+        "--text": "#e6e8ec",
+        "--heading": "#f4f6f8",
+        "--accent": "#a8c7fa",
+        "--hover-surface": "#2f333a"
+      }
+    };
+
+    const STANDARD_PRESET_2 = Object.freeze({
+      light: Object.freeze({
+        "--bg-main": "#f4f5f7",
+        "--bg-side": "#eceef1",
+        "--bg-elevated": "#fafafa",
+        "--bg-user": "#e4e7ec",
+        "--bg-code-block": "#e9ecef",
+        "--border": "#cfd4dc",
+        "--border-soft": "#dce0e6",
+        "--text": "#1a1a1a",
+        "--heading": "#111827",
+        "--accent": "#2563eb",
+        "--hover-surface": "#e2e6ec"
+      }),
+      dark: Object.freeze({
+        "--bg-main": "#161719",
+        "--bg-side": "#1e2023",
+        "--bg-elevated": "#26292d",
+        "--bg-user": "#2c2f34",
+        "--bg-code-block": "#1c1e22",
+        "--border": "#3a3f47",
+        "--border-soft": "#2e3238",
+        "--text": "#e5e7eb",
+        "--heading": "#f9fafb",
+        "--accent": "#93c5fd",
+        "--hover-surface": "#30343a"
+      })
+    });
+
+    function loadPersonalPreset() {
+      const result = {
+        light: { ...DEFAULT_PERSONAL_PRESET.light },
+        dark: { ...DEFAULT_PERSONAL_PRESET.dark }
+      };
+      try {
+        const raw = localStorage.getItem(PERSONAL_PRESET_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.light) {
+            result.light = { ...result.light, ...parsed.light };
+          }
+          if (parsed && parsed.dark) {
+            result.dark = { ...result.dark, ...parsed.dark };
+          }
+        }
+      } catch (_) {}
+      return result;
+    }
+
+    let personalPreset = loadPersonalPreset();
+
+    function savePersonalPresetToStorage() {
+      try {
+        localStorage.setItem(PERSONAL_PRESET_STORAGE_KEY, JSON.stringify(personalPreset));
+      } catch (_) {}
+    }
+
+    const VAR_DEFS = [
+      { key: "--bg-main", label: "Sfondo area chat" },
+      { key: "--bg-side", label: "Sfondo sidebar e barra codice" },
+      { key: "--bg-elevated", label: "Card, input e composizione" },
+      { key: "--bg-user", label: "Bolla messaggio utente" },
+      { key: "--bg-code-block", label: "Sfondo blocco codice" },
+      { key: "--border", label: "Bordo principale" },
+      { key: "--border-soft", label: "Bordo secondario" },
+      { key: "--text", label: "Testo principale (nero/scuro)" },
+      { key: "--accent", label: "Colore accento e pulsanti" }
+    ];
+
+    let isDark = false;
+    let selectedVar = "--bg-main";
+    let bridgeOnline = false;
+    let themeData = {
+      light: { ...personalPreset.light },
+      dark: { ...personalPreset.dark }
+    };
+
+    const els = {
+      btnToggleMode: document.getElementById("btnToggleMode"),
+      activeModeLabel: document.getElementById("activeModeLabel"),
+      selectedVarLabel: document.getElementById("selectedVarLabel"),
+      varList: document.getElementById("varList"),
+      jsonOutput: document.getElementById("jsonOutput"),
+      bridgeInfo: document.getElementById("bridgeInfo"),
+      cwdDisplay: document.getElementById("cwdDisplay"),
+      toast: document.getElementById("toast")
+    };
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2400);
+    }
+
+    function currentPalette() {
+      return isDark ? themeData.dark : themeData.light;
+    }
+
+    function applyPaletteToDom() {
+      document.body.classList.toggle("theme-dark", isDark);
+      els.btnToggleMode.textContent = isDark ? "Tema Chiaro" : "Tema Scuro";
+      els.activeModeLabel.textContent = isDark ? "Scuro" : "Chiaro";
+
+      const pal = currentPalette();
+      for (const def of VAR_DEFS) {
+        if (pal[def.key]) {
+          document.body.style.setProperty(def.key, pal[def.key]);
+        }
+      }
+      if (pal["--text"]) {
+        document.body.style.setProperty("--heading", pal["--text"]);
+      }
+      if (pal["--bg-side"]) {
+        document.body.style.setProperty("--hover-surface", pal["--bg-side"]);
+      }
+
+      els.jsonOutput.value = JSON.stringify(themeData, null, 2);
+      highlightMacroSelection();
+    }
+
+    function highlightMacroSelection() {
+      els.selectedVarLabel.textContent = selectedVar;
+      document.querySelectorAll("[data-focus]").forEach((el) => {
+        el.classList.toggle("macro-selected", el.getAttribute("data-focus") === selectedVar);
+      });
+      document.querySelectorAll(".var-item").forEach((el) => {
+        el.classList.toggle("active", el.getAttribute("data-var") === selectedVar);
+      });
+    }
+
+    function renderVarControls() {
+      const pal = currentPalette();
+      els.varList.innerHTML = "";
+
+      for (const def of VAR_DEFS) {
+        const val = pal[def.key] || "#ffffff";
+        const row = document.createElement("div");
+        row.className = "var-item" + (def.key === selectedVar ? " active" : "");
+        row.setAttribute("data-var", def.key);
+
+        const meta = document.createElement("div");
+        meta.className = "var-meta";
+        meta.innerHTML = `<span class="var-name">${def.label}</span><span class="var-key">${def.key}</span>`;
+        meta.onclick = () => {
+          selectedVar = def.key;
+          highlightMacroSelection();
+        };
+
+        const ctrls = document.createElement("div");
+        ctrls.className = "color-controls";
+
+        const picker = document.createElement("input");
+        picker.type = "color";
+        picker.value = /^#[0-9a-fA-F]{6}$/.test(val) ? val : "#ffffff";
+
+        const hex = document.createElement("input");
+        hex.type = "text";
+        hex.className = "hex-input";
+        hex.value = val;
+
+        picker.oninput = () => {
+          pal[def.key] = picker.value;
+          hex.value = picker.value;
+          selectedVar = def.key;
+          applyPaletteToDom();
+        };
+
+        hex.onchange = () => {
+          const clean = hex.value.trim();
+          if (/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(clean)) {
+            pal[def.key] = clean;
+            if (clean.length === 7) picker.value = clean;
+            selectedVar = def.key;
+            applyPaletteToDom();
+          } else {
+            hex.value = pal[def.key];
+          }
+        };
+
+        ctrls.appendChild(picker);
+        ctrls.appendChild(hex);
+
+        row.appendChild(meta);
+        row.appendChild(ctrls);
+        els.varList.appendChild(row);
+      }
+    }
+
+    function applyPreset1() {
+      themeData = {
+        light: { ...personalPreset.light },
+        dark: { ...personalPreset.dark }
+      };
+      renderVarControls();
+      applyPaletteToDom();
+      showToast("Applicato Preset 1 (Personal)");
+    }
+
+    function applyPreset2() {
+      themeData = {
+        light: { ...STANDARD_PRESET_2.light },
+        dark: { ...STANDARD_PRESET_2.dark }
+      };
+      renderVarControls();
+      applyPaletteToDom();
+      showToast("Applicato Preset 2 (Standard)");
+    }
+
+    function saveCurrentToPersonalPreset() {
+      personalPreset = {
+        light: { ...themeData.light },
+        dark: { ...themeData.dark }
+      };
+      savePersonalPresetToStorage();
+      showToast("Salvato in Personal Preset");
+    }
+
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    function base64ToUtf8(b64) {
+      const bin = atob(b64.trim());
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+
+    async function checkBridge() {
+      try {
+        const resp = await fetch(`${BRIDGE_URL}/health`, { method: "GET", cache: "no-store" });
+        if (!resp.ok) throw new Error("HTTP " + resp.status);
+        const data = await resp.json();
+        bridgeOnline = Boolean(data && (data.ok === true || data.status === "ok"));
+        const cwd = data && data.defaultCwd ? data.defaultCwd : DEFAULT_CWD;
+        els.cwdDisplay.textContent = "Cartella: " + cwd;
+        els.bridgeInfo.textContent = bridgeOnline ? "Bridge :8765 · attivo" : "Bridge :8765 · offline";
+      } catch (_) {
+        bridgeOnline = false;
+        els.bridgeInfo.textContent = "Bridge :8765 · offline";
+      }
+    }
+
+    async function runBridgeCommand(command) {
+      const resp = await fetch(`${BRIDGE_URL}/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ command, cwd: DEFAULT_CWD })
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data || data.ok === false) {
+        throw new Error((data && data.output) || "Errore comando bridge");
+      }
+      return data;
+    }
+
+    async function saveThemeJsonViaBridge() {
+      if (!bridgeOnline) await checkBridge();
+      if (!bridgeOnline) {
+        showToast("Bridge offline: usa Scarica o Copia JSON");
+        return;
+      }
+      const content = JSON.stringify(themeData, null, 2) + "\n";
+      const b64 = utf8ToBase64(content);
+      const cmd = `$b=[System.Convert]::FromBase64String('${b64}');[System.IO.File]::WriteAllBytes((Join-Path (Get-Location) 'theme.json'),$b)`;
+      try {
+        await runBridgeCommand(cmd);
+        showToast("Salvato theme.json nella cartella");
+      } catch (err) {
+        showToast("Errore salvataggio: " + err.message);
+      }
+    }
+
+    async function loadThemeJsonViaBridge() {
+      if (!bridgeOnline) await checkBridge();
+      if (!bridgeOnline) {
+        showToast("Bridge offline: incolla il JSON qui sotto e premi Applica");
+        return;
+      }
+      const cmd = `if(Test-Path -LiteralPath '.\\theme.json'){[Convert]::ToBase64String([System.IO.File]::ReadAllBytes((Resolve-Path '.\\theme.json')))}`;
+      try {
+        const res = await runBridgeCommand(cmd);
+        const out = (res.output || "").trim();
+        if (!out) {
+          showToast("theme.json non trovato nella cartella");
+          return;
+        }
+        const parsed = JSON.parse(base64ToUtf8(out));
+        if (parsed.light && parsed.dark) {
+          themeData.light = { ...themeData.light, ...parsed.light };
+          themeData.dark = { ...themeData.dark, ...parsed.dark };
+          renderVarControls();
+          applyPaletteToDom();
+          showToast("Caricato theme.json");
+        }
+      } catch (err) {
+        showToast("Errore lettura theme.json: " + err.message);
+      }
+    }
+
+    async function applyThemeToIndexViaBridge() {
+      if (!bridgeOnline) await checkBridge();
+      if (!bridgeOnline) {
+        showToast("Bridge offline: salva theme.json e collega index.html");
+        return;
+      }
+
+      const l = themeData.light;
+      const psScript = `
+$p = Join-Path (Get-Location) 'index.html';
+if (-not (Test-Path -LiteralPath $p)) { throw 'index.html non trovato'; }
+$html = [System.IO.File]::ReadAllText($p, [System.Text.Encoding]::UTF8);
+$html = $html -replace '(--bg-main:\\s*)#[0-9a-fA-F]+', ('${1}${l["--bg-main"]}');
+$html = $html -replace '(--bg-side:\\s*)#[0-9a-fA-F]+', ('${1}${l["--bg-side"]}');
+$html = $html -replace '(--bg-elevated:\\s*)#[0-9a-fA-F]+', ('${1}${l["--bg-elevated"]}');
+$html = $html -replace '(--bg-user:\\s*)#[0-9a-fA-F]+', ('${1}${l["--bg-user"]}');
+$html = $html -replace '(--bg-code-block:\\s*)#[0-9a-fA-F]+', ('${1}${l["--bg-code-block"]}');
+$html = $html -replace '(--border:\\s*)#[0-9a-fA-F]+', ('${1}${l["--border"]}');
+$html = $html -replace '(--border-soft:\\s*)#[0-9a-fA-F]+', ('${1}${l["--border-soft"]}');
+$html = $html -replace '(--text:\\s*)#[0-9a-fA-F]+', ('${1}${l["--text"]}');
+$html = $html -replace '(--accent:\\s*)#[0-9a-fA-F]+', ('${1}${l["--accent"]}');
+[System.IO.File]::WriteAllText($p, $html, [System.Text.Encoding]::UTF8);
+`;
+      const b64 = utf8ToBase64(psScript);
+      try {
+        await runBridgeCommand(`$s=[System.Text.Encoding]::Unicode.GetString([System.Convert]::FromBase64String('${b64}'));Invoke-Expression $s`);
+        showToast("Colori applicati a index.html (ricarica index.html)");
+      } catch (err) {
+        showToast("Errore aggiornamento index.html: " + err.message);
+      }
+    }
+
+    document.querySelectorAll("[data-focus]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const targetVar = el.getAttribute("data-focus");
+        if (targetVar) {
+          selectedVar = targetVar;
+          highlightMacroSelection();
+          const row = document.querySelector(`.var-item[data-var="${CSS.escape(targetVar)}"]`);
+          if (row) row.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+    });
+
+    els.btnToggleMode.onclick = () => {
+      isDark = !isDark;
+      renderVarControls();
+      applyPaletteToDom();
+    };
+
+    document.getElementById("btnPreset1").onclick = applyPreset1;
+    document.getElementById("btnPreset2").onclick = applyPreset2;
+    document.getElementById("btnSavePersonalPreset").onclick = saveCurrentToPersonalPreset;
+
+    document.getElementById("btnSaveThemeBridge").onclick = saveThemeJsonViaBridge;
+    document.getElementById("btnLoadThemeBridge").onclick = loadThemeJsonViaBridge;
+    document.getElementById("btnApplyToIndex").onclick = applyThemeToIndexViaBridge;
+
+    document.getElementById("btnDownloadJson").onclick = () => {
+      const blob = new Blob([JSON.stringify(themeData, null, 2) + "\n"], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "theme.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Scaricato theme.json");
+    };
+
+    document.getElementById("btnCopyJson").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(els.jsonOutput.value);
+        showToast("JSON copiato negli appunti");
+      } catch (_) {
+        showToast("Impossibile copiare");
+      }
+    };
+
+    document.getElementById("btnSyncFromJson").onclick = () => {
+      try {
+        const parsed = JSON.parse(els.jsonOutput.value);
+        if (parsed.light && parsed.dark) {
+          themeData = {
+            light: { ...themeData.light, ...parsed.light },
+            dark: { ...themeData.dark, ...parsed.dark }
+          };
+          renderVarControls();
+          applyPaletteToDom();
+          showToast("JSON applicato all'anteprima");
+        } else {
+          showToast("Il JSON deve contenere 'light' e 'dark'");
+        }
+      } catch (err) {
+        showToast("JSON non valido: " + err.message);
+      }
+    };
+
+    renderVarControls();
+    applyPaletteToDom();
+    checkBridge();
+  </script>
+</body>
+</html>

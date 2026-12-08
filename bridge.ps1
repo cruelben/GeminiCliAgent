@@ -5,6 +5,7 @@ param(
 
 $prefix = "http://127.0.0.1:$Port/";
 $standardFile = Join-Path $PSScriptRoot "standard.txt";
+$systemPromptFile = Join-Path $PSScriptRoot "system_prompt.txt";
 
 function Read-StandardConfig([string]$fallbackCwd) {
     $cfg = @{
@@ -54,6 +55,22 @@ function Read-StandardConfig([string]$fallbackCwd) {
     return $cfg;
 }
 
+function Read-ExternalSystemPrompt([string]$activeCwd) {
+    if (-not (Test-Path -LiteralPath $systemPromptFile)) {
+        return @{ ok = $false; exists = $false; prompt = ""; path = $systemPromptFile };
+    }
+
+    $rawPrompt = [System.IO.File]::ReadAllText($systemPromptFile, [System.Text.Encoding]::UTF8);
+    $expanded = $rawPrompt.Replace("{cwd}", $activeCwd).Replace("<cwd>", $activeCwd);
+
+    return @{
+        ok     = $true;
+        exists = $true;
+        prompt = $expanded;
+        path   = $systemPromptFile
+    };
+}
+
 $initCfg = Read-StandardConfig $DefaultCwd;
 $DefaultCwd = $initCfg.defaultCwd;
 
@@ -70,6 +87,7 @@ try {
 Write-Host "Bridge attivo su $prefix" -ForegroundColor Green;
 Write-Host "Directory predefinita: $DefaultCwd" -ForegroundColor Cyan;
 Write-Host "File standard: $standardFile" -ForegroundColor DarkCyan;
+Write-Host "File system prompt: $systemPromptFile" -ForegroundColor DarkCyan;
 Write-Host "Premi Ctrl+C per fermare il bridge.";
 
 function Add-CorsHeaders($response) {
@@ -169,6 +187,14 @@ while ($listener.IsListening) {
                 model        = $currentCfg.model;
                 sessionAllow = $currentCfg.sessionAllow
             } 200;
+            continue;
+        }
+
+        if ($req.HttpMethod -eq "GET" -and $path -eq "/system-prompt") {
+            $cwdParam = $req.QueryString["cwd"];
+            $targetCwd = if (-not [string]::IsNullOrWhiteSpace($cwdParam)) { $cwdParam } else { $activeDefaultCwd };
+            $promptResult = Read-ExternalSystemPrompt $targetCwd;
+            Send-Json $res $promptResult 200;
             continue;
         }
 
